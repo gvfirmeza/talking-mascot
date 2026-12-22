@@ -4,9 +4,19 @@
   #sheet .grid { position: absolute; left: 40px; right: 40px; top: 480px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   #sheet .cell { height: 330px; background: #fff; border-radius: 36px; display: grid; place-items: center; }
   #sheet img { height: 270px; max-width: 290px; object-fit: contain; }
+
+  [data-format="square"] #sheet h1 { top: 50px; font-size: 76px; }
+  [data-format="square"] #sheet .grid { top: 236px; gap: 16px; }
+  [data-format="square"] #sheet .cell { height: 244px; }
+  [data-format="square"] #sheet img { height: 206px; }
+
+  [data-format="wide"] #sheet h1 { left: 110px; top: 60px; font-size: 92px; }
+  [data-format="wide"] #sheet .grid { left: 110px; right: 110px; top: 330px; grid-template-columns: repeat(6, 1fr); }
+  [data-format="wide"] #sheet .cell { height: 330px; }
+  [data-format="wide"] #sheet img { height: 250px; max-width: 250px; }
 </style>
 <div id="sheet">
-  <h1>One image.<br />One talking host.</h1>
+  <h1>{{headline}}</h1>
   <div class="grid">
     <div class="cell"><img src="../../../skills/talking-mascot/assets/papo/neutral.png" alt="" /></div>
 <div class="cell"><img src="../../../skills/talking-mascot/assets/papo/pointing.png" alt="" /></div>

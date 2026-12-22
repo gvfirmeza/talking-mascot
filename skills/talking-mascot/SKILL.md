@@ -1,6 +1,6 @@
 ---
 name: talking-mascot
-description: Make a vertical short (1080x1920 MP4) hosted by a mascot that talks. Cuts a character sheet into poses, writes the script, records a free local voice, animates the mascot to it and adds karaoke captions. Use when someone wants a mascot, character or avatar to narrate or present a video for Shorts, Reels or TikTok, or sends a character sheet.
+description: Make a short video hosted by a mascot that talks, vertical, square or wide, in one or more languages. Cuts a character sheet into poses, writes the script, records a free local voice, animates the mascot to it and adds karaoke captions. Use when someone wants a mascot, character or avatar to narrate or present a video for Shorts, Reels, TikTok, YouTube or a feed, wants such a video in another language or shape, or sends a character sheet.
 license: MIT
 ---
 
@@ -15,7 +15,7 @@ my-video/
   script.json     what is said, which pose, what is on screen
   mascot/         the cut poses (leave it out to use Papo)
   visuals/        screenshots, clips, HTML
-  my-video.mp4    the result
+  my-video.mp4    the result: my-video.pt.wide.mp4 when there are several
 ```
 
 ## Before the first video
@@ -63,31 +63,47 @@ Each segment is one beat: a line, a pose, a visual. A segment without a visual k
 
 Show the person the lines and what is on screen in each before you go on, unless they asked for the finished video without stops.
 
+### More than one language or shape
+
+Ask for them only if the person did not say: the default is their own language, vertical. `"lang": ["en", "pt"]` and `"format": ["vertical", "square", "wide"]` make one video for each combination. Then write what differs once per language or per format, anywhere in the file:
+
+```json
+{
+  "text": { "en": "Press control R and start typing.", "pt": "Aperta control R e começa a digitar." },
+  "pose": "idea",
+  "visual": { "type": "video", "src": { "vertical": "visuals/phone.mp4", "default": "visuals/desktop.mp4" } }
+}
+```
+
+Translate the way a person would say it, not word by word, and translate everything on screen too: titles, steps and their cues. Show the person every language before you record.
+
 ## 3. Record the voice
 
 ```bash
 uv run <skill>/scripts/voice.py my-video/script.json
 ```
 
-Kokoro runs on this computer and costs nothing. `lang` is one of `en`, `en-gb`, `pt`, `es`, `fr`, `it`, `hi`, each with a default voice. Change it with `"voice": { "id": "pm_alex", "speed": 1.05 }`.
+Kokoro runs on this computer and costs nothing. `lang` is one of `en`, `en-gb`, `pt`, `es`, `fr`, `it`, `hi`, each with a default voice. Change it with `"voice": { "id": "pm_alex", "speed": 1.05 }`. With several languages, each needs a voice of its own: `"voice": { "en": { "id": "am_puck" }, "pt": { "id": "pm_alex" } }`.
 
 A word that comes out wrong is respelled in `"say"`, which has the same number of words as `"text"`: the captions keep `text`, the voice reads `say`.
 
 ElevenLabs is optional: `"voice": { "engine": "elevenlabs", "id": "..." }` with `ELEVENLABS_API_KEY` set. It spends the person's credits. Tell them the character count and run it with `--yes` only after they agree, every time.
 
-Run this again whenever a line changes.
+Run this again whenever a line changes. `--lang pt` records only that one.
 
 ## 4. Build, look, render
 
 ```bash
 python3 <skill>/scripts/build.py my-video/script.json            # stills
-python3 <skill>/scripts/build.py my-video/script.json --render   # the MP4
+python3 <skill>/scripts/build.py my-video/script.json --render   # the MP4s
 ```
 
-Look at `build/stills/contact-sheet.jpg` before you render, and check that:
+`--lang` and `--format` limit it to some versions, such as `--lang pt --format wide`. A video of 15 seconds takes about a minute to render, for each version.
+
+Look at every `build/<lang>/<format>/stills/contact-sheet.jpg` before you render, and check that:
 
 - the first still, at 0 seconds, already shows the result the video is about
-- nothing that matters sits under the mascot or its card (they cover x 40 to 930, y 1240 to 1610)
+- nothing that matters sits under the mascot or its card (in vertical they cover x 40 to 930, y 1240 to 1610)
 - no text is cut off, and each step is visible once it has been said
 - the pose fits the line
 

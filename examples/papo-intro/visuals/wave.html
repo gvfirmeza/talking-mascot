@@ -3,10 +3,16 @@
   #wave .bars { position: absolute; left: 60px; right: 60px; top: 250px; height: 560px; display: flex; align-items: center; justify-content: space-between; }
   #wave .bars i { width: 34px; border-radius: 17px; background: #fff; height: 40px; }
   #wave .line { position: absolute; left: 60px; right: 0; top: 890px; font-size: 98px; line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; color: #fff; }
+
+  [data-format="square"] #wave .bars { top: 40px; height: 420px; }
+  [data-format="square"] #wave .line { top: 500px; font-size: 86px; }
+
+  [data-format="wide"] #wave .bars { left: 110px; right: 110px; top: 40px; height: 440px; }
+  [data-format="wide"] #wave .line { left: 110px; top: 500px; font-size: 92px; }
 </style>
 <div id="wave">
   <div class="bars"></div>
-  <div class="line"><span data-cue="voice" data-in="up" style="display:inline-block">In sync,</span><br /><span data-cue="word" data-in="up" style="display:inline-block">word by word</span></div>
+  <div class="line"><span data-cue="{{voice}}" data-in="up" style="display:inline-block">{{line1}}</span><br /><span data-cue="{{word}}" data-in="up" style="display:inline-block">{{line2}}</span></div>
 </div>
 <script>
   document.querySelector("#wave .bars").innerHTML = "<i></i>".repeat(17);
@@ -14,7 +20,7 @@
     const now = Number(el.dataset.start) + t;
     el.querySelectorAll(".bars i").forEach((bar, i) => {
       const v = voiceLevel(now - Math.abs(i - 8) * 0.035);
-      bar.style.height = `${40 + v * (520 - Math.abs(i - 8) * 34)}px`;
+      bar.style.height = `${40 + v * (el.querySelector(".bars").clientHeight - 40 - Math.abs(i - 8) * 24)}px`;
     });
   });
 </script>

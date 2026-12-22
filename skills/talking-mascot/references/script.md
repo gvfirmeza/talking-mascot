@@ -29,15 +29,19 @@ A short is 20 to 45 seconds: 5 to 9 segments, about 60 to 110 words.
 | `say` | Phonetic version for the voice, same number of words as `text` |
 | `pause` | Silence after the line, in seconds. Default 0.18 |
 
+Any value can be an object with one entry per language, `{ "en": ..., "pt": ... }`, or per format, `{ "vertical": ..., "wide": ... }`. `default` covers the ones left out, and one can sit inside the other. A missing translation stops the build.
+
 ## Video fields
 
 | Field | |
 | --- | --- |
-| `title`, `lang`, `segments` | |
+| `title`, `segments` | |
+| `lang` | One language or a list. Default `en` |
+| `format` | `vertical` (1080x1920), `square` (1080x1080), `wide` (1920x1080), or a list. Default `vertical` |
 | `mascot` | Folder with `poses.json`. Default: Papo |
 | `voice` | `{ "id", "speed" }`, or ElevenLabs with `{ "engine", "id", "model" }` |
 | `theme` | `bg`, `text`, `accent`, `on-accent`, `card`, `card-text`, `font` |
-| `mascot_height` | In pixels. Default 320 |
+| `mascot_height` | In pixels of the vertical format. Default 320. The others scale with it |
 | `tail` | Silence at the end, in seconds. Default 0.6 |
 
 Fonts that work without a download: Inter, Montserrat, Outfit, Nunito, Poppins, Oswald, Archivo Black, Space Mono, JetBrains Mono, Playfair Display, Roboto, Open Sans, Lato. Take the accent colour from the mascot or the person's brand.

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Turn script.json + build/timing.json into a video.
+"""Turn script.json and the recorded voice into videos, one per language and format.
 
-    python3 build.py my-video/script.json            build it and take preview stills
-    python3 build.py my-video/script.json --render   build it and render the MP4
+    python3 build.py my-video/script.json            build and take preview stills
+    python3 build.py my-video/script.json --render   build and render the MP4s
+    python3 build.py my-video/script.json --lang pt --format wide,square
 
-Needs Node 22.19+ and ffmpeg. The HyperFrames project lands in build/video, the
-stills in build/stills, the finished file in <folder name>.mp4 next to script.json.
+Needs Node 22.19+ and ffmpeg. Each version gets a folder, build/<lang>/<format>, with
+its HyperFrames project and its stills. The MP4s land next to script.json.
 """
 import argparse
 import html
@@ -19,6 +20,8 @@ import tarfile
 import unicodedata
 from pathlib import Path
 
+from variants import formats, languages, resolve, video_name
+
 HYPERFRAMES = "hyperframes@0.10.63"
 GSAP = "gsap@3.12.5"
 SKILL = Path(__file__).resolve().parent.parent
@@ -26,9 +29,13 @@ THEME = {
     "bg": "#F4EFE6", "text": "#1C1B22", "accent": "#F4504E", "on-accent": "#FFFFFF",
     "card": "#FFFFFF", "card-text": "#1C1B22", "accent-ink": None, "font": "Poppins",
 }
-BOTTOM = 1610        # the host's floor: apps draw their own text below this
-CARD_HEIGHT = 250
-CARD_LEFT, CARD_RIGHT = 40, 930
+# floor: where the host stands. In vertical, apps draw their own text below it and buttons
+# to the right of the card. mascot: its height. clear: top and height of the part above it
+LAYOUT = {
+    "vertical": {"size": (1080, 1920), "floor": 1610, "card": (40, 930), "card_height": 250, "mascot": 320, "clear": (200, 980)},
+    "square": {"size": (1080, 1080), "floor": 1044, "card": (36, 1044), "card_height": 196, "mascot": 250, "clear": (56, 700)},
+    "wide": {"size": (1920, 1080), "floor": 1036, "card": (60, 1160), "card_height": 200, "mascot": 262, "clear": (64, 680)},
+}
 MAX_WORDS = 16
 
 
@@ -74,7 +81,7 @@ class Assets:
         return self.seen[path]
 
 
-def visual_html(spec, n, start, length, words, assets):
+def visual_html(spec, n, start, length, words, assets, shape):
     where = f"visual {n + 1}"
     kind = spec.get("type")
     timing = f'data-start="{start:.3f}" data-duration="{length:.3f}" data-track-index="0"'
@@ -106,6 +113,15 @@ def visual_html(spec, n, start, length, words, assets):
         if not path.is_file():
             fail(f"{where}: {spec['src']} does not exist")
         body = path.read_text()
+        if shape != "vertical" and "data-format" not in body:
+            fail(f"""{where}: {spec['src']} is only laid out for vertical. Add CSS under [data-format="{shape}"], or give "src" one file per format.""")
+        texts = spec.get("text") or {}
+
+        def put(m):
+            if m[1] not in texts:
+                fail(f"""{where}: {spec['src']} uses {m[0]}, which is not in the "text" of the visual""")
+            return esc(texts[m[1]]).replace("\n", "<br />")
+        body = re.sub(r"\{\{(\w+)\}\}", put, body)
         body = re.sub(r'data-cue="([^"]*)"',
                       lambda m: f'data-at="{find_cue(html.unescape(m[1]), words, start, where):.3f}"', body)
         body = re.sub(r'(\s(?:src|href|poster)=")(?!https?:|data:|#|assets/)([^"]+)"',
@@ -211,18 +227,18 @@ def check(video):
         print(f"warning: {e}")
 
 
-def build(script_path):
-    root = script_path.resolve().parent
-    script = json.loads(script_path.read_text())
-    timing_path = root / "build" / "timing.json"
+def build(root, script, lang, shape):
+    script, layout = resolve(script, lang, shape), LAYOUT[shape]
+    voice = root / "build" / lang
+    timing_path = voice / "timing.json"
     if not timing_path.exists():
-        fail("no build/timing.json yet: run voice.py first")
+        fail(f"no voice in {lang} yet: run voice.py first")
     timing = json.loads(timing_path.read_text())
     specs, segments = script["segments"], timing["segments"]
     said = [" ".join(w["text"] for w in s["words"]) for s in segments]
     wrote = [unicodedata.normalize("NFC", " ".join(s["text"].split())) for s in specs]
     if said != wrote:
-        fail("the text changed since the voice was made: run voice.py again")
+        fail(f"the {lang} text changed since the voice was made: run voice.py again")
     duration = timing["duration"]
 
     mascot_dir = root / script["mascot"] if script.get("mascot") else SKILL / "assets" / "papo"
@@ -236,7 +252,7 @@ def build(script_path):
         if s["pose"] not in used:
             used.append(s["pose"])
 
-    video = root / "build" / "video"
+    video = voice / shape / "video"
     shutil.rmtree(video, ignore_errors=True)
     (video / "assets").mkdir(parents=True)
     assets = Assets(root, video / "assets")
@@ -250,16 +266,18 @@ def build(script_path):
             groups.append([spec["visual"], seg["start"], []])
         groups[-1][2].extend(seg["words"])
     ends = [g[1] for g in groups[1:]] + [duration]
-    visuals = [visual_html(g[0], n, g[1], end - g[1], g[2], assets) for n, (g, end) in enumerate(zip(groups, ends))]
+    visuals = [visual_html(g[0], n, g[1], end - g[1], g[2], assets, shape) for n, (g, end) in enumerate(zip(groups, ends))]
 
     # every pose keeps the size it has on the sheet and stands on the same spot
     bodies = sorted(p["body"] for p in poses.values())
-    k = float(script.get("mascot_height", 320)) / bodies[len(bodies) // 2]
+    k = float(script.get("mascot_height", 320)) / 320 * layout["mascot"] / bodies[len(bodies) // 2]
     left = max(poses[u]["reach"][0] for u in used) * k
     right = max(poses[u]["reach"][1] for u in used) * k
-    if left + right > 400:
-        k, left, right = (v * 400 / (left + right) for v in (k, left, right))
-    x = CARD_LEFT + 22 + left
+    widest = layout["mascot"] * 1.25
+    if left + right > widest:
+        k, left, right = (v * widest / (left + right) for v in (k, left, right))
+    (card_left, card_right), floor = layout["card"], layout["floor"]
+    x = card_left + 22 + left
     text_left = x + right + 22
     images = []
     for u in used:
@@ -270,19 +288,22 @@ def build(script_path):
 
     theme = {**THEME, **script.get("theme", {})}
     theme["accent-ink"] = theme["accent-ink"] or readable(theme["accent"], theme["card"])
-    host = {"--base": f"{BOTTOM - 12}px", "--card-top": f"{BOTTOM - CARD_HEIGHT}px", "--card-height": f"{CARD_HEIGHT}px",
-            "--mascot-x": f"{x:.1f}px", "--text-left": f"{text_left:.1f}px", "--text-width": f"{CARD_RIGHT - 34 - text_left:.1f}px"}
+    host = {"--base": f"{floor - 12}px", "--card-top": f"{floor - layout['card_height']}px", "--card-height": f"{layout['card_height']}px",
+            "--card-left": f"{card_left}px", "--card-width": f"{card_right - card_left}px",
+            "--mascot-x": f"{x:.1f}px", "--text-left": f"{text_left:.1f}px", "--text-width": f"{card_right - 34 - text_left:.1f}px"}
     if sum(bool(poses[u].get("bust")) for u in used) * 2 > len(used):
-        host["--base"] = f"{BOTTOM}px"  # a cut-off body sits flush with the card's edge
+        host["--base"] = f"{floor}px"  # a cut-off body sits flush with the card's edge
 
-    shutil.copy(root / "build" / "voice.wav", video / "assets" / "voice.wav")
+    shutil.copy(voice / "voice.wav", video / "assets" / "voice.wav")
     shutil.copy(gsap_file(), video / "assets" / "gsap.min.js")
     shutil.copy(SKILL / "template" / "stage.js", video / "assets" / "stage.js")
     data = {"fps": timing["fps"], "duration": duration, "loudness": timing["loudness"],
             "pose": {u: {"talk": bool(poses[u]["talk"])} for u in used},
             "beats": [{"start": 0 if i == 0 else s["start"], "pose": spec["pose"]} for i, (spec, s) in enumerate(zip(specs, segments))]}
     fill = {
-        "lang": esc(script.get("lang", "en")), "title": esc(script.get("title", root.name)), "duration": f"{duration:.3f}",
+        "lang": esc(lang), "format": shape, "width": str(layout["size"][0]), "height": str(layout["size"][1]),
+        "clear_top": str(layout["clear"][0]), "clear_height": str(layout["clear"][1]),
+        "title": esc(script.get("title", root.name)), "duration": f"{duration:.3f}",
         "theme": "\n        ".join(f"--{key}: {value if key != 'font' else json.dumps(value)};" for key, value in theme.items()),
         "css": (SKILL / "template" / "stage.css").read_text().rstrip(),
         "visuals": "\n".join(visuals), "poses": "\n".join(images), "captions": captions_html(segments, duration),
@@ -298,31 +319,40 @@ def build(script_path):
     for i, s in enumerate(segments):
         end = s["end"] - 0.15
         stills.append(round(max([(s["start"] + end) / 2] + [c + 0.5 for c in cue_times if s["start"] <= c and c + 0.5 < end]), 2))
-    return root, video, stills, duration
+    return video, stills, duration
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script", type=Path)
-    ap.add_argument("--render", action="store_true", help="render the MP4 instead of preview stills")
+    ap.add_argument("--lang", help="only these languages, such as pt or en,pt")
+    ap.add_argument("--format", help="these formats instead of the ones in script.json: vertical, square, wide")
+    ap.add_argument("--render", action="store_true", help="render the MP4s instead of preview stills")
     ap.add_argument("--draft", action="store_true", help="with --render: faster, lower quality")
     ap.add_argument("--no-stills", action="store_true", help="only write the HyperFrames project")
     args = ap.parse_args()
-    root, video, stills, duration = build(args.script)
-    print(f"built {duration:.1f}s -> {video}")
-    if args.render:
+    root = args.script.resolve().parent
+    script = json.loads(args.script.read_text())
+    todo = [(lang, shape) for lang in languages(script, args.lang) for shape in formats(script, args.format)]
+    # build them all first, so a mistake in the last one shows before the first long render
+    built = [(lang, shape, *build(root, script, lang, shape)) for lang, shape in todo]
+    for lang, shape, video, stills, duration in built:
+        print(f"built {lang} {shape}, {duration:.1f}s -> {video}", flush=True)
+        if args.no_stills and not args.render:
+            continue
         check(video)
-        out = root / f"{root.name}.mp4"
-        done = hyperframes("render", video, "--output", out, "--fps", 30, "--quality", "draft" if args.draft else "delivery")
-        if done.returncode or not out.exists():
-            fail("the render failed, see above")
-        print(f"rendered -> {out}")
-    elif not args.no_stills:
-        check(video)
-        done = hyperframes("snapshot", video, "--at", ",".join(map(str, stills)), "--no-end", "--output", root / "build" / "stills")
-        if done.returncode:
-            fail("the preview failed, see above")
-        print(f"next: look at {root / 'build' / 'stills' / 'contact-sheet.jpg'}")
+        if args.render:
+            out = root / video_name(root.name, script, lang, shape)
+            out.unlink(missing_ok=True)
+            done = hyperframes("render", video, "--output", out, "--fps", 30, "--quality", "draft" if args.draft else "delivery")
+            if done.returncode or not out.exists():
+                fail("the render failed, see above")
+            print(f"rendered -> {out}", flush=True)
+        else:
+            out = video.parent / "stills"
+            if hyperframes("snapshot", video, "--at", ",".join(map(str, stills)), "--no-end", "--output", out).returncode:
+                fail("the preview failed, see above")
+            print(f"next: look at {out / 'contact-sheet.jpg'}", flush=True)
 
 
 if __name__ == "__main__":

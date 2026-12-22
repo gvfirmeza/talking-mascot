@@ -13,12 +13,13 @@
 # ///
 """Speak a script and write down when every word is said.
 
-    uv run voice.py my-video/script.json
+    uv run voice.py my-video/script.json             every language in "lang"
+    uv run voice.py my-video/script.json --lang pt   only this one
 
 Reads "lang", "voice" and "segments[].text" from script.json. Writes, next to it:
 
-    build/voice.wav     the narration, evened out to about -14 LUFS
-    build/timing.json   word times, segment times and loudness per video frame
+    build/<lang>/voice.wav     the narration, evened out to about -14 LUFS
+    build/<lang>/timing.json   word times, segment times and loudness per video frame
 
 Kokoro runs on this computer and is free. For ElevenLabs set
 "voice": {"engine": "elevenlabs", "id": "<voice id>"} and ELEVENLABS_API_KEY.
@@ -39,14 +40,10 @@ from pathlib import Path
 
 import numpy as np
 
+from variants import KOKORO, languages, resolve
+
 RATE = 24000
 FPS = 30
-# language -> (Kokoro code, default voice)
-KOKORO = {
-    "en": ("a", "af_heart"), "en-us": ("a", "af_heart"), "en-gb": ("b", "bf_emma"),
-    "pt": ("p", "pf_dora"), "pt-br": ("p", "pf_dora"), "es": ("e", "ef_dora"),
-    "fr": ("f", "ff_siwis"), "it": ("i", "if_sara"), "hi": ("h", "hf_alpha"),
-}
 
 
 def spoken(word):
@@ -194,37 +191,39 @@ def loudness(audio, frames):
     return [round(float(v), 3) for v in np.clip(rms / top, 0, 1)]
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("script", type=Path)
-    ap.add_argument("--yes", action="store_true", help="allow a paid engine to spend credits")
-    args = ap.parse_args()
-    script = json.loads(args.script.read_text())
+def plan(script, lang):
+    """Everything to be spoken in one language, checked before any engine starts."""
+    script = resolve(script, lang)
     voice = script.get("voice") or {}
     if isinstance(voice, str):
         voice = {"id": voice}
-    lang = script.get("lang", "en").lower()
+    engine = voice.get("engine", "kokoro")
+    if engine not in ("kokoro", "elevenlabs"):
+        sys.exit(f"Unknown voice engine: {engine}")
+    if engine == "kokoro":
+        if lang not in KOKORO:
+            sys.exit(f"Kokoro is set up here for: {', '.join(KOKORO)}. Got: {lang}")
+        code, own = KOKORO[lang][0], (voice.get("id") or KOKORO[lang][1])[0]
+        if own != code and {own, code} != {"a", "b"}:
+            sys.exit(f'The voice {voice["id"]} does not speak {lang!r}. Give each language its own, '
+                     f'"voice": {{"{lang}": {{"id": "{KOKORO[lang][1]}"}}, ...}}, or leave "id" out.')
     texts = [unicodedata.normalize("NFC", " ".join(s["text"].split())) for s in script["segments"]]
     said = [" ".join((s.get("say") or t).split()) for s, t in zip(script["segments"], texts)]
     for t, s in zip(texts, said):
         if len(t.split()) != len(s.split()):
             sys.exit(f'"say" must have as many words as "text" (join extra ones with a hyphen):\n  {t}\n  {s}')
+    return {"lang": lang, "script": script, "voice": voice, "engine": engine, "texts": texts, "said": said}
 
-    engine = voice.get("engine", "kokoro")
-    if engine == "elevenlabs":
-        count = sum(map(len, said))
-        if not args.yes:
-            sys.exit(f"ElevenLabs would be charged for {count} characters. Ask the person, then run again with --yes.")
+
+def record(job, out):
+    script, voice, lang = job["script"], job["voice"], job["lang"]
+    if job["engine"] == "elevenlabs":
         say = elevenlabs_speaker(voice.get("id"), voice.get("model"), lang)
-    elif engine == "kokoro":
-        if lang not in KOKORO:
-            sys.exit(f"Kokoro is set up here for: {', '.join(KOKORO)}. Got: {lang}")
-        say = kokoro_speaker(lang, voice.get("id"), float(voice.get("speed", 1.0)))
     else:
-        sys.exit(f"Unknown voice engine: {engine}")
+        say = kokoro_speaker(lang, voice.get("id"), float(voice.get("speed", 1.0)))
 
     pieces, segments, t = [], [], 0.0
-    for spec, text, line in zip(script["segments"], texts, said):
+    for spec, text, line in zip(script["segments"], job["texts"], job["said"]):
         audio, times = trim(*say(line))
         pause = float(spec.get("pause", 0.18))
         words = [{"text": w, "start": round(t + a, 3), "end": round(t + b, 3)} for w, (a, b) in zip(text.split(), times)]
@@ -238,8 +237,7 @@ def main():
     duration = np.ceil(len(audio) / RATE * FPS) / FPS
     segments[-1]["end"] = round(float(duration), 3)
 
-    out = args.script.parent / "build"
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     import soundfile as sf
     raw, wav = out / "voice.raw.wav", out / "voice.wav"
     sf.write(raw, audio, RATE)
@@ -252,7 +250,22 @@ def main():
         "fps": FPS, "duration": round(float(duration), 3), "segments": segments,
         "loudness": loudness(audio, round(duration * FPS)),
     }, ensure_ascii=False))
-    print(f"{duration:.1f}s of {engine} narration -> {wav}")
+    print(f"{duration:.1f}s of {job['engine']} narration in {lang} -> {wav}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("script", type=Path)
+    ap.add_argument("--lang", help="only these languages, such as pt or en,pt")
+    ap.add_argument("--yes", action="store_true", help="allow a paid engine to spend credits")
+    args = ap.parse_args()
+    script = json.loads(args.script.read_text())
+    jobs = [plan(script, lang) for lang in languages(script, args.lang)]
+    count = sum(len(line) for job in jobs if job["engine"] == "elevenlabs" for line in job["said"])
+    if count and not args.yes:
+        sys.exit(f"ElevenLabs would be charged for {count} characters. Ask the person, then run again with --yes.")
+    for job in jobs:
+        record(job, args.script.parent / "build" / job["lang"])
 
 
 if __name__ == "__main__":

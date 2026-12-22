@@ -1,9 +1,8 @@
 {
   "title": "Papo intro",
-  "lang": "en",
+  "lang": ["en", "pt"],
+  "format": ["vertical", "square", "wide"],
   "voice": {
-    "engine": "kokoro",
-    "id": "af_heart",
     "speed": 1.05
   },
   "theme": {
@@ -12,57 +11,74 @@
   },
   "segments": [
     {
-      "text": "This little guy came out of a single image.",
+      "text": { "en": "This little guy came out of a single image.", "pt": "Esse boneco falando com você saiu de uma única imagem." },
       "pose": "hello",
       "visual": {
         "type": "html",
-        "src": "visuals/sheet.html"
+        "src": "visuals/sheet.html",
+        "text": {
+          "headline": { "en": "One image.\nOne talking host.", "pt": "Uma imagem.\nUm apresentador." }
+        }
       }
     },
     {
-      "text": "You send a sheet of poses and a topic.",
+      "text": { "en": "You send a sheet of poses and a topic.", "pt": "Você manda a folha de poses e o tema do vídeo." },
       "pose": "pointing",
       "visual": {
         "type": "html",
-        "src": "visuals/prompt.html"
+        "src": "visuals/prompt.html",
+        "text": {
+          "send": { "en": "send", "pt": "manda" },
+          "topic": { "en": "topic", "pt": "tema" },
+          "message": { "en": "Make a video about terminal shortcuts", "pt": "Faz um vídeo sobre atalhos do terminal" }
+        }
       }
     },
     {
-      "text": "The skill cuts out each pose, writes the script and records the voice on your computer.",
+      "text": { "en": "The skill cuts out each pose, writes the script and records the voice on your computer.", "pt": "A skill recorta cada pose, escreve o roteiro e grava a voz no seu computador." },
       "pose": "idea",
       "visual": {
         "type": "steps",
-        "title": "It does the rest",
+        "title": { "en": "It does the rest", "pt": "O resto é com ela" },
         "items": [
           {
-            "text": "Cuts out the poses",
-            "cue": "cuts"
+            "text": { "en": "Cuts out the poses", "pt": "Recorta as poses" },
+            "cue": { "en": "cuts", "pt": "recorta" }
           },
           {
-            "text": "Writes the script",
-            "cue": "writes"
+            "text": { "en": "Writes the script", "pt": "Escreve o roteiro" },
+            "cue": { "en": "writes", "pt": "escreve" }
           },
           {
-            "text": "Records the voice, free",
-            "cue": "records"
+            "text": { "en": "Records the voice, free", "pt": "Grava a voz, de graça" },
+            "cue": { "en": "records", "pt": "grava" }
           }
         ]
       }
     },
     {
-      "text": "I bounce to the voice, and the captions follow every word.",
+      "text": { "en": "I bounce to the voice, and the captions follow every word.", "pt": "Eu pulo no ritmo da fala, e a legenda segue cada palavra." },
       "pose": "hype",
       "visual": {
         "type": "html",
-        "src": "visuals/wave.html"
+        "src": "visuals/wave.html",
+        "text": {
+          "voice": { "en": "voice", "pt": "ritmo" },
+          "word": { "en": "word", "pt": "palavra" },
+          "line1": { "en": "In sync,", "pt": "No ritmo," },
+          "line2": { "en": "word by word", "pt": "palavra por palavra" }
+        }
       }
     },
     {
-      "text": "Now try it with your own mascot!",
+      "text": { "en": "Now try it with your own mascot!", "pt": "Agora testa com o seu mascote!" },
       "pose": "please",
       "visual": {
         "type": "html",
-        "src": "visuals/repo.html"
+        "src": "visuals/repo.html",
+        "text": {
+          "try": { "en": "try", "pt": "testa" }
+        }
       }
     }
   ]

@@ -1,18 +1,19 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      html, body { width: var(--w); height: var(--h); overflow: hidden; background: var(--bg); }
       #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--font), sans-serif; color: var(--text); }
       #ground { position: absolute; inset: 0; background: var(--bg); }
 
       /* visuals: always the whole frame, never dimmed */
       .visual { position: absolute; inset: 0; overflow: hidden; }
       .visual > .inner { position: absolute; inset: 0; }
-      img.fill, video.fill { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      img.fill, video.fill { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
       .cover { object-fit: cover; }
       .contain { object-fit: contain; object-position: 50% 30%; }
+      #root:not([data-format="vertical"]) .contain { top: var(--clear-top); height: var(--clear-height); object-position: 50% 50%; }
 
       /* the part of the frame that apps leave clear above the host */
       .safe {
-        position: absolute; left: 72px; right: 72px; top: 200px; height: 980px;
+        position: absolute; left: 72px; right: 72px; top: var(--clear-top); height: var(--clear-height);
         display: flex; flex-direction: column; justify-content: center;
       }
       .title .kicker { font-size: 44px; font-weight: 700; color: var(--accent); margin-bottom: 28px; }
@@ -27,11 +28,19 @@
         flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
         background: var(--accent); color: var(--on-accent); font-size: 42px;
       }
+      [data-format="wide"] .safe { left: 110px; right: 110px; }
+      [data-format="square"] .title .headline { font-size: 112px; }
+      #root:not([data-format="vertical"]) .steps .headline { font-size: 64px; margin-bottom: 34px; }
+      #root:not([data-format="vertical"]) .steps ol { gap: 20px; }
+      #root:not([data-format="vertical"]) .steps li { padding: 22px 30px; gap: 26px; border-radius: 28px; font-size: 42px; }
+      #root:not([data-format="vertical"]) .steps .n { width: 62px; height: 62px; font-size: 34px; }
+      #root[data-format="wide"] .steps .headline { font-size: 78px; }
+      #root[data-format="wide"] .steps li { font-size: 50px; }
 
       /* host: the mascot stands on the card's bottom edge, the sentence sits beside it */
       #host { position: absolute; inset: 0; z-index: 50; }
       #card {
-        position: absolute; left: 40px; width: 890px; top: var(--card-top); height: var(--card-height);
+        position: absolute; left: var(--card-left); width: var(--card-width); top: var(--card-top); height: var(--card-height);
         border-radius: 48px; background: var(--card); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
       }
       #mascot { position: absolute; left: var(--mascot-x); top: var(--base); width: 0; height: 0; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22)); }

@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "talking-mascot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import build  # noqa: E402
+import variants  # noqa: E402
 import voice  # noqa: E402
 
 
@@ -58,6 +59,45 @@ class Cues(unittest.TestCase):
     def test_unknown_word_stops_the_build(self):
         with self.assertRaises(SystemExit):
             build.find_cue("nunca", self.said, 0, "")
+
+
+class Variants(unittest.TestCase):
+    script = {
+        "lang": ["en", "pt"], "format": ["vertical", "wide"], "theme": {"bg": "#fff"}, "voice": {"speed": 1.1},
+        "segments": [{"text": {"en": "Hello!", "pt": "Oi!"}, "pose": "hello",
+                      "visual": {"type": "video", "src": {"vertical": "a.mp4", "default": {"en": "b.mp4", "pt": "c.mp4"}}}}],
+    }
+
+    def test_each_version_reads_its_own_values(self):
+        pt = variants.resolve(self.script, "pt", "wide")
+        self.assertEqual(pt["segments"][0]["text"], "Oi!")
+        self.assertEqual(pt["segments"][0]["visual"]["src"], "c.mp4")
+        self.assertEqual((pt["theme"], pt["voice"]), ({"bg": "#fff"}, {"speed": 1.1}))
+        self.assertEqual(variants.resolve(self.script, "en")["segments"][0]["visual"]["src"], "a.mp4")
+
+    def test_a_script_from_v1_is_left_alone(self):
+        old = {"title": "x", "lang": "en", "segments": [{"text": "Hi", "say": "Hi"}]}
+        self.assertEqual(variants.resolve(old, "en"), {**old, "format": "vertical"})
+        self.assertEqual(variants.video_name("v", old, "en", "vertical"), "v.mp4")
+
+    def test_names_tell_the_versions_apart(self):
+        names = {variants.video_name("v", self.script, l, f) for l in ("en", "pt") for f in variants.FORMATS}
+        self.assertEqual(len(names), 6)
+        self.assertIn("v.pt.wide.mp4", names)
+
+    def test_missing_translation_unknown_language_and_format_stop(self):
+        gap = {**self.script, "segments": [{"text": {"en": "Hello!"}}]}
+        for call in (lambda: variants.resolve(gap, "pt"), lambda: variants.languages(self.script, "fr"),
+                     lambda: variants.formats(self.script, "round")):
+            with self.assertRaises(SystemExit):
+                call()
+
+    def test_a_voice_has_to_speak_the_language(self):
+        base = {"lang": ["en", "pt"], "segments": [{"text": "Oi"}]}
+        with self.assertRaises(SystemExit):
+            voice.plan({**base, "voice": {"id": "af_heart"}}, "pt")
+        voice.plan({**base, "voice": {"en": {"id": "af_heart"}, "pt": {"id": "pm_alex"}}}, "pt")
+        voice.plan({**base, "voice": {"id": "bf_emma"}}, "en")
 
 
 class Pages(unittest.TestCase):

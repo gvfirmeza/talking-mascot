@@ -3,11 +3,19 @@
   #repo img { position: absolute; left: 270px; top: 190px; width: 540px; }
   #repo .name { position: absolute; left: 60px; right: 60px; top: 810px; text-align: center; font-size: 104px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
   #repo .url { position: absolute; left: 40px; right: 40px; top: 960px; text-align: center; background: #1c1b22; color: #fff; border-radius: 36px; padding: 34px 0; white-space: nowrap; font-size: 46px; font-weight: 700; }
+
+  [data-format="square"] #repo img { left: 370px; top: 40px; width: 340px; }
+  [data-format="square"] #repo .name { top: 430px; font-size: 92px; }
+  [data-format="square"] #repo .url { top: 566px; padding: 28px 0; }
+
+  [data-format="wide"] #repo img { left: 210px; top: 90px; width: 560px; }
+  [data-format="wide"] #repo .name { left: 860px; right: 110px; top: 230px; text-align: left; font-size: 120px; }
+  [data-format="wide"] #repo .url { left: 860px; right: 100px; top: 400px; font-size: 44px; }
 </style>
 <div id="repo">
   <img src="../../../skills/talking-mascot/assets/papo/hype.png" alt="" />
   <div class="name">talking-mascot</div>
-  <div class="url" data-cue="try" data-in="pop">github.com/gvfirmeza/talking-mascot</div>
+  <div class="url" data-cue="{{try}}" data-in="pop">github.com/gvfirmeza/talking-mascot</div>
 </div>
 <script>
   onFrame((t, el) => { el.querySelector("img").style.transform = `translateY(${-Math.abs(Math.sin(t * 6)) * 34}px)`; });
