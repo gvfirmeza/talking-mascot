@@ -6,6 +6,10 @@ Claude Code skill that turns your character sheet into a talking host for short 
   <a href="examples/papo-intro/papo-intro.mp4"><img src="docs/demo.gif" width="300" alt="Papo, a chat-bubble mascot, presenting a short with karaoke captions" /></a>
 </p>
 
+The same video with sound:
+
+https://github.com/user-attachments/assets/e65b6440-697f-4339-917c-db05fbf7ac40
+
 You send one image with your character in several poses, and a topic. You get a 1080x1920 MP4 with the character presenting it.
 
 ## Install
