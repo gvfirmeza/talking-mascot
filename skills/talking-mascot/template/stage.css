@@ -1,0 +1,45 @@
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--font), sans-serif; color: var(--text); }
+      #ground { position: absolute; inset: 0; background: var(--bg); }
+
+      /* visuals: always the whole frame, never dimmed */
+      .visual { position: absolute; inset: 0; overflow: hidden; }
+      .visual > .inner { position: absolute; inset: 0; }
+      img.fill, video.fill { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .cover { object-fit: cover; }
+      .contain { object-fit: contain; object-position: 50% 30%; }
+
+      /* the part of the frame that apps leave clear above the host */
+      .safe {
+        position: absolute; left: 72px; right: 72px; top: 200px; height: 980px;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .title .kicker { font-size: 44px; font-weight: 700; color: var(--accent); margin-bottom: 28px; }
+      .title .headline { font-size: 128px; line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; }
+      .steps .headline { font-size: 76px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 56px; text-wrap: balance; }
+      .steps ol { list-style: none; display: flex; flex-direction: column; gap: 30px; }
+      .steps li {
+        display: flex; align-items: center; gap: 32px; padding: 32px 36px; border-radius: 32px;
+        background: var(--card); color: var(--card-text); font-size: 50px; line-height: 1.15; font-weight: 700;
+      }
+      .steps .n {
+        flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--accent); color: var(--on-accent); font-size: 42px;
+      }
+
+      /* host: the mascot stands on the card's bottom edge, the sentence sits beside it */
+      #host { position: absolute; inset: 0; z-index: 50; }
+      #card {
+        position: absolute; left: 40px; width: 890px; top: var(--card-top); height: var(--card-height);
+        border-radius: 48px; background: var(--card); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+      }
+      #mascot { position: absolute; left: var(--mascot-x); top: var(--base); width: 0; height: 0; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22)); }
+      #mascot img { position: absolute; max-width: none; opacity: 0; }
+      #captions {
+        position: absolute; left: var(--text-left); width: var(--text-width); top: var(--card-top); height: var(--card-height);
+        color: var(--card-text); font-weight: 700; letter-spacing: -0.02em;
+      }
+      .page { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; }
+      .page p { width: 100%; font-size: 56px; line-height: 1.14; }
+      .word { display: inline-block; opacity: 0.42; }

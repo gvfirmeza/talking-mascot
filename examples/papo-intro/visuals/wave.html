@@ -1,0 +1,20 @@
+<style>
+  #wave { position: absolute; inset: 0; background: #f4504e; }
+  #wave .bars { position: absolute; left: 60px; right: 60px; top: 250px; height: 560px; display: flex; align-items: center; justify-content: space-between; }
+  #wave .bars i { width: 34px; border-radius: 17px; background: #fff; height: 40px; }
+  #wave .line { position: absolute; left: 60px; right: 0; top: 890px; font-size: 98px; line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; color: #fff; }
+</style>
+<div id="wave">
+  <div class="bars"></div>
+  <div class="line"><span data-cue="ritmo" data-in="up" style="display:inline-block">No ritmo</span><br /><span data-cue="palavra" data-in="up" style="display:inline-block">palavra por palavra</span></div>
+</div>
+<script>
+  document.querySelector("#wave .bars").innerHTML = "<i></i>".repeat(17);
+  onFrame((t, el) => {
+    const now = Number(el.dataset.start) + t;
+    el.querySelectorAll(".bars i").forEach((bar, i) => {
+      const v = voiceLevel(now - Math.abs(i - 8) * 0.035);
+      bar.style.height = `${40 + v * (520 - Math.abs(i - 8) * 34)}px`;
+    });
+  });
+</script>

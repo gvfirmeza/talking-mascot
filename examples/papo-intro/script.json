@@ -1,0 +1,41 @@
+{
+  "title": "Papo intro",
+  "lang": "pt",
+  "voice": { "engine": "kokoro", "id": "pf_dora", "speed": 1.08 },
+  "theme": { "bg": "#FFF3E4", "accent": "#F4504E" },
+  "segments": [
+    {
+      "text": "Esse boneco falando com você saiu de uma única imagem.",
+      "pose": "hello",
+      "visual": { "type": "html", "src": "visuals/sheet.html" }
+    },
+    {
+      "text": "Você manda a folha de poses e o tema do vídeo.",
+      "pose": "pointing",
+      "visual": { "type": "html", "src": "visuals/prompt.html" }
+    },
+    {
+      "text": "A skill recorta cada pose, escreve o roteiro e grava a voz no seu computador.",
+      "pose": "idea",
+      "visual": {
+        "type": "steps",
+        "title": "O resto é com ela",
+        "items": [
+          { "text": "Recorta as poses", "cue": "recorta" },
+          { "text": "Escreve o roteiro", "cue": "escreve" },
+          { "text": "Grava a voz, de graça", "cue": "grava" }
+        ]
+      }
+    },
+    {
+      "text": "Eu pulo no ritmo da fala, e a legenda segue cada palavra.",
+      "pose": "hype",
+      "visual": { "type": "html", "src": "visuals/wave.html" }
+    },
+    {
+      "text": "Agora testa com o seu mascote!",
+      "pose": "please",
+      "visual": { "type": "html", "src": "visuals/repo.html" }
+    }
+  ]
+}

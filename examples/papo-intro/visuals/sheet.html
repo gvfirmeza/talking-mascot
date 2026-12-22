@@ -1,0 +1,26 @@
+<style>
+  #sheet { position: absolute; inset: 0; background: #ffd9b0; }
+  #sheet h1 { position: absolute; left: 72px; top: 170px; font-size: 104px; line-height: 1.05; letter-spacing: -0.04em; white-space: nowrap; }
+  #sheet .grid { position: absolute; left: 40px; right: 40px; top: 480px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  #sheet .cell { height: 330px; background: #fff; border-radius: 36px; display: grid; place-items: center; }
+  #sheet img { height: 270px; max-width: 290px; object-fit: contain; }
+</style>
+<div id="sheet">
+  <h1>Uma imagem.<br />Um apresentador.</h1>
+  <div class="grid">
+    <div class="cell"><img src="../../../skills/talking-mascot/assets/papo/neutral.png" alt="" /></div>
+<div class="cell"><img src="../../../skills/talking-mascot/assets/papo/pointing.png" alt="" /></div>
+<div class="cell"><img src="../../../skills/talking-mascot/assets/papo/idea.png" alt="" /></div>
+<div class="cell"><img src="../../../skills/talking-mascot/assets/papo/shocked.png" alt="" /></div>
+<div class="cell"><img src="../../../skills/talking-mascot/assets/papo/thinking.png" alt="" /></div>
+<div class="cell"><img src="../../../skills/talking-mascot/assets/papo/cool.png" alt="" /></div>
+  </div>
+</div>
+<script>
+  onFrame((t, el) => {
+    el.querySelectorAll(".cell img").forEach((img, i) => {
+      const beat = Math.max(0, Math.sin(t * 5 - i * 0.55));
+      img.style.transform = `translateY(${-beat * 12}px) rotate(${Math.sin(t * 2.5 + i) * 2.5}deg)`;
+    });
+  });
+</script>

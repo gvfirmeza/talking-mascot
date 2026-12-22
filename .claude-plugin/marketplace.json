@@ -1,0 +1,8 @@
+{
+  "name": "talking-mascot",
+  "description": "A mascot that presents your short videos",
+  "owner": { "name": "Guilherme Firmeza" },
+  "plugins": [
+    { "name": "talking-mascot", "source": "./", "description": "Turns your character sheet into a talking host for short videos" }
+  ]
+}

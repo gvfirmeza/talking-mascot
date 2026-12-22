@@ -1,0 +1,10 @@
+{
+  "name": "talking-mascot",
+  "version": "1.0.0",
+  "description": "Turns your character sheet into a talking host for short videos. Free voice, lip-bounce, karaoke captions, ready for Shorts, Reels and TikTok.",
+  "author": { "name": "Guilherme Firmeza" },
+  "homepage": "https://github.com/gvfirmeza/talking-mascot",
+  "repository": "https://github.com/gvfirmeza/talking-mascot",
+  "license": "MIT",
+  "keywords": ["ai-video", "mascot", "shorts", "reels", "tts"]
+}
