@@ -1,41 +1,69 @@
 {
   "title": "Papo intro",
-  "lang": "pt",
-  "voice": { "engine": "kokoro", "id": "pf_dora", "speed": 1.08 },
-  "theme": { "bg": "#FFF3E4", "accent": "#F4504E" },
+  "lang": "en",
+  "voice": {
+    "engine": "kokoro",
+    "id": "af_heart",
+    "speed": 1.05
+  },
+  "theme": {
+    "bg": "#FFF3E4",
+    "accent": "#F4504E"
+  },
   "segments": [
     {
-      "text": "Esse boneco falando com você saiu de uma única imagem.",
+      "text": "This little guy came out of a single image.",
       "pose": "hello",
-      "visual": { "type": "html", "src": "visuals/sheet.html" }
+      "visual": {
+        "type": "html",
+        "src": "visuals/sheet.html"
+      }
     },
     {
-      "text": "Você manda a folha de poses e o tema do vídeo.",
+      "text": "You send a sheet of poses and a topic.",
       "pose": "pointing",
-      "visual": { "type": "html", "src": "visuals/prompt.html" }
+      "visual": {
+        "type": "html",
+        "src": "visuals/prompt.html"
+      }
     },
     {
-      "text": "A skill recorta cada pose, escreve o roteiro e grava a voz no seu computador.",
+      "text": "The skill cuts out each pose, writes the script and records the voice on your computer.",
       "pose": "idea",
       "visual": {
         "type": "steps",
-        "title": "O resto é com ela",
+        "title": "It does the rest",
         "items": [
-          { "text": "Recorta as poses", "cue": "recorta" },
-          { "text": "Escreve o roteiro", "cue": "escreve" },
-          { "text": "Grava a voz, de graça", "cue": "grava" }
+          {
+            "text": "Cuts out the poses",
+            "cue": "cuts"
+          },
+          {
+            "text": "Writes the script",
+            "cue": "writes"
+          },
+          {
+            "text": "Records the voice, free",
+            "cue": "records"
+          }
         ]
       }
     },
     {
-      "text": "Eu pulo no ritmo da fala, e a legenda segue cada palavra.",
+      "text": "I bounce to the voice, and the captions follow every word.",
       "pose": "hype",
-      "visual": { "type": "html", "src": "visuals/wave.html" }
+      "visual": {
+        "type": "html",
+        "src": "visuals/wave.html"
+      }
     },
     {
-      "text": "Agora testa com o seu mascote!",
+      "text": "Now try it with your own mascot!",
       "pose": "please",
-      "visual": { "type": "html", "src": "visuals/repo.html" }
+      "visual": {
+        "type": "html",
+        "src": "visuals/repo.html"
+      }
     }
   ]
 }

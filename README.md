@@ -3,7 +3,7 @@
 Claude Code skill that turns your character sheet into a talking host for short videos. Free voice, lip-bounce, karaoke captions, ready for Shorts, Reels and TikTok.
 
 <p align="center">
-  <a href="examples/papo-intro/papo-intro.mp4"><img src="docs/demo.gif" width="300" alt="Papo, a chat-bubble mascot, presenting a short in Portuguese with karaoke captions" /></a>
+  <a href="examples/papo-intro/papo-intro.mp4"><img src="docs/demo.gif" width="300" alt="Papo, a chat-bubble mascot, presenting a short with karaoke captions" /></a>
 </p>
 
 You send one image with your character in several poses, and a topic. You get a 1080x1920 MP4 with the character presenting it.
