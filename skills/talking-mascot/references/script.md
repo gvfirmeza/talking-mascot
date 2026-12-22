@@ -42,6 +42,7 @@ Any value can be an object with one entry per language, `{ "en": ..., "pt": ... 
 | `voice` | `{ "id", "speed" }`, or ElevenLabs with `{ "engine", "id", "model" }` |
 | `theme` | `bg`, `text`, `accent`, `on-accent`, `card`, `card-text`, `font` |
 | `mascot_height` | In pixels of the vertical format. Default 320. The others scale with it |
+| `mouth` | `false` keeps every mouth still. Default: the poses prepared with `mouth.py` move |
 | `tail` | Silence at the end, in seconds. Default 0.6 |
 
 Fonts that work without a download: Inter, Montserrat, Outfit, Nunito, Poppins, Oswald, Archivo Black, Space Mono, JetBrains Mono, Playfair Display, Roboto, Open Sans, Lato. Take the accent colour from the mascot or the person's brand.

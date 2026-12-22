@@ -1,6 +1,6 @@
 ---
 name: talking-mascot
-description: Make a short video hosted by a mascot that talks, vertical, square or wide, in one or more languages. Cuts a character sheet into poses, writes the script, records a free local voice, animates the mascot to it and adds karaoke captions. Use when someone wants a mascot, character or avatar to narrate or present a video for Shorts, Reels, TikTok, YouTube or a feed, wants such a video in another language or shape, or sends a character sheet.
+description: Make a short video hosted by a mascot that talks and can move its mouth, vertical, square or wide, in one or more languages. Cuts a character sheet into poses, writes the script, records a free local voice, animates the mascot to it and adds karaoke captions. Use when someone wants a mascot, character or avatar to narrate or present a video for Shorts, Reels, TikTok, YouTube or a feed, wants such a video in another language or shape, or sends a character sheet.
 license: MIT
 ---
 
@@ -35,6 +35,17 @@ Then edit `mascot/poses.json`. For each pose set:
 - `id`: a short name for what it shows, such as `hello` or `pointing`
 - `talk`: `true` if the character could be speaking (open mouth, a gesture), `false` for a held reaction (crossed arms, facepalm). Talking poses bounce with the voice; reactions stay still
 - `use`: when to pick it
+
+### A mouth that moves (optional)
+
+A pose drawn with an open mouth can open and close it with the voice. It follows the volume, not the sounds, and it is per pose: the others keep a still mouth and only bounce. Papo already has it. For the person's own mascot, offer it when at least two of the talking poses have an open mouth:
+
+```bash
+uv run <skill>/scripts/mouth.py my-video/mascot                       # draws mouth-grid.png
+uv run <skill>/scripts/mouth.py my-video/mascot hello=24,33,56,57     # left, top, right, bottom in percent
+```
+
+Read each box off `mouth-grid.png`: the whole mouth with its lips and a little skin on every side, but no glasses, hands or outline of the face. Then look at `mouth.png`. Magenta must cover the whole mouth and nothing else, and the shut mouth must look like the same character. Adjust the box, or drop the pose with `--remove hello`: a still mouth is better than a broken one. When it is on, prefer the poses that have it for the lines that are spoken, so the mouth does not come and go. `"mouth": false` in `script.json` turns it off for one video.
 
 A mascot is cut once. Copy the folder for the next video. If the person has no sheet but wants their own character, `references/character-sheet.md` has a prompt for an image generator.
 

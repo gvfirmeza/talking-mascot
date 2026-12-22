@@ -35,7 +35,7 @@ Ask for more than one version if you need them:
 1. **Cuts the sheet.** Uneven grids are fine, as long as the background is one flat colour or transparent. Light bulbs, tears and exclamation marks stay with their pose.
 2. **Writes the script**, one pose and one visual per line, and shows it to you.
 3. **Records the voice** with [Kokoro](https://github.com/hexgrad/kokoro), in English, Portuguese, Spanish, French, Italian or Hindi. ElevenLabs works too, with your own key.
-4. **Animates.** The mascot jumps when the pose changes, bounces with the volume of the voice and breathes when it stops. It does not move its lips. The whole sentence is on screen with the current word highlighted.
+4. **Animates.** The mascot jumps when the pose changes, bounces with the volume of the voice and breathes when it stops. If the pose has an open mouth, it can also open and close with the voice. The whole sentence is on screen with the current word highlighted.
 5. **Lays it out** as vertical, square or wide, in as many languages as you ask for, from the same script.
 6. **Renders** with [HyperFrames](https://github.com/heygen-com/hyperframes). Your screenshots and recordings fill the screen, and each step shows up on the word that names it.
 
@@ -56,6 +56,7 @@ python3 skills/talking-mascot/scripts/build.py examples/papo-intro/script.json -
 ## Limits
 
 - 2D mascots only, from still poses.
+- The mouth follows the volume of the voice, not each sound, and only in poses drawn with it open. It is optional.
 - The sound of clips you put on screen is dropped.
 
 ## License

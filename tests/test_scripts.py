@@ -1,5 +1,6 @@
 """uv run --with numpy --with pillow --with scipy python -m unittest discover tests"""
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,7 +11,10 @@ from PIL import Image, ImageDraw
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "talking-mascot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import numpy as np  # noqa: E402
+
 import build  # noqa: E402
+import mouth  # noqa: E402
 import variants  # noqa: E402
 import voice  # noqa: E402
 
@@ -150,6 +154,47 @@ class Slicing(unittest.TestCase):
         gap = (84, 74)
         self.assertEqual(self.cut(self.sheet("#ffffff"))[1][0].getpixel(gap)[3], 255)
         self.assertEqual(self.cut(self.sheet("#ffffff"), "--cut-holes", "1")[1][0].getpixel(gap)[3], 0)
+
+
+class Mouth(unittest.TestCase):
+    box = [25, 45, 75, 80]
+
+    def face(self, opened=True):
+        im = Image.new("RGBA", (300, 300), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.ellipse((20, 20, 280, 280), fill="#f08060", outline="#a03030", width=6)
+        if opened:
+            d.chord((95, 90, 205, 220), 0, 180, fill="#7a1830", outline="#201010", width=5)
+        else:
+            d.arc((95, 90, 205, 200), 20, 160, fill="#201010", width=5)
+        return np.asarray(im).astype(float) / 255
+
+    def test_it_shuts_and_leaves_the_rest_alone(self):
+        face = self.face()
+        mask, off_skin = mouth.find_mouth(face, self.box)
+        shape = mouth.lips(face, mask, off_skin)
+        dark = [(mouth.lab(mouth.pull_up(face, shape, o)[..., :3])[60:240, 60:240, 0] < 30).sum() for o in (0.05, 0.5, 1)]
+        self.assertLess(dark[0], dark[2] * 0.45)
+        self.assertLess(dark[0], dark[1])
+        self.assertLess(dark[1], dark[2])
+        shut = mouth.pull_up(face, shape, 0.05)
+        self.assertTrue(np.allclose(shut[:145], face[:145]))
+        self.assertTrue(np.allclose(shut[270:], face[270:]))  # the outline of the face stays put
+
+    def test_a_box_that_cuts_the_mouth_or_has_none_is_refused(self):
+        for image, box in ((self.face(), [25, 45, 75, 65]), (self.face(opened=False), self.box), (self.face(), [0, 0, 5, 5])):
+            with self.assertRaises(mouth.Unusable):
+                mouth.find_mouth(image, box)
+
+    def test_it_is_optional(self):
+        papo = SCRIPTS.parent / "assets" / "papo"
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(papo, f"{tmp}/papo")
+            subprocess.run([sys.executable, SCRIPTS / "mouth.py", f"{tmp}/papo", "--remove", "hello"], check=True, capture_output=True)
+            poses = {p["id"]: p for p in json.loads(Path(f"{tmp}/papo/poses.json").read_text())["poses"]}
+            self.assertNotIn("mouth", poses["hello"])
+            self.assertTrue(all(Path(f"{tmp}/papo/{f}").exists() for p in poses.values() for f in [p["file"], *p.get("mouth", [])]))
+            self.assertFalse(list(Path(f"{tmp}/papo").glob("hello.mouth*")))
 
 
 if __name__ == "__main__":

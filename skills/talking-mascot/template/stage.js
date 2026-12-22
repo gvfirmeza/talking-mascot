@@ -31,7 +31,8 @@ const ENTER = {
 function startStage(data) {
   const $ = (sel) => Array.from(document.querySelectorAll(sel));
   const { fps, duration, loudness, beats, pose } = data;
-  const poses = Object.fromEntries($("#mascot img").map((el) => [el.dataset.pose, el]));
+  const poses = {}; // pose -> its images, from a shut mouth to an open one; most have a single image
+  for (const el of $("#mascot img")) (poses[el.dataset.pose] ||= []).push(el);
   const mascot = document.getElementById("mascot");
   const pages = $(".page").map((el) => ({
     el,
@@ -63,7 +64,13 @@ function startStage(data) {
     const sx = scale * (1 - vol * 0.018 - breath * 0.4);
     const sy = scale * (1 + vol * 0.045 + breath);
     mascot.style.transform = `translateY(${-vol * 16}px) rotate(${turn}deg) scale(${sx}, ${sy})`;
-    for (const id in poses) poses[id].style.opacity = id === beat.pose ? 1 : 0;
+
+    // the mouth opens a frame ahead of the sound, which is how speech looks in sync
+    const open = Math.min(1, 1.05 * (loud(f) + 2 * loud(f + 1) + loud(f + 2)) / 4) ** 0.8;
+    for (const id in poses) {
+      const level = Math.round(open * (poses[id].length - 1));
+      poses[id].forEach((el, i) => { el.style.opacity = id === beat.pose && i === level ? 1 : 0; });
+    }
   }
 
   // shrink a sentence until it fits the card; measured once the font is there

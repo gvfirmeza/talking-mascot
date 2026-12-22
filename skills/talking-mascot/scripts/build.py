@@ -282,9 +282,12 @@ def build(root, script, lang, shape):
     images = []
     for u in used:
         p = poses[u]
-        shutil.copy(mascot_dir / p["file"], video / "assets" / f"pose-{u}.png")
-        images.append(f'          <img data-pose="{esc(u)}" src="assets/pose-{esc(u)}.png" alt="" style="left:{-p["anchor"][0] * k:.1f}px;'
-                      f'top:{-p["anchor"][1] * k:.1f}px;width:{p["size"][0] * k:.1f}px;height:{p["size"][1] * k:.1f}px" />')
+        # from a shut mouth to the pose as drawn, for poses that went through mouth.py
+        moving = p.get("mouth", []) if p["talk"] and script.get("mouth", True) else []
+        for level, file in enumerate([*moving, p["file"]]):
+            shutil.copy(mascot_dir / file, video / "assets" / f"pose-{u}-{level}.png")
+            images.append(f'          <img data-pose="{esc(u)}" src="assets/pose-{esc(u)}-{level}.png" alt="" style="left:{-p["anchor"][0] * k:.1f}px;'
+                          f'top:{-p["anchor"][1] * k:.1f}px;width:{p["size"][0] * k:.1f}px;height:{p["size"][1] * k:.1f}px" />')
 
     theme = {**THEME, **script.get("theme", {})}
     theme["accent-ink"] = theme["accent-ink"] or readable(theme["accent"], theme["card"])
