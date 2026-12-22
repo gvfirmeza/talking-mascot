@@ -2,7 +2,7 @@
 
 Claude Code skill that turns your character sheet into a talking host for short videos. Free voice, lip-bounce, karaoke captions, ready for Shorts, Reels and TikTok.
 
-https://github.com/user-attachments/assets/e65b6440-697f-4339-917c-db05fbf7ac40
+https://github.com/user-attachments/assets/2fe80df5-30fa-4078-b400-908cc25143a8
 
 *The player starts muted. Turn the volume on.*
 
